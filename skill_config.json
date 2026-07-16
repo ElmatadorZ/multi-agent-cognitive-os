@@ -1,0 +1,39 @@
+{
+  "name": "multi-agent-cognitive-os",
+  "version": "2.0",
+  "author": "ElmatadorZ (Bunyawat Dechanon)",
+  "license": "Open Cognitive License v1.0",
+  "description": "Disciplined multi-agent Cognitive Operating System — compute, verify, deliberate, calibrate. Portable across Claude, GPT, Gemini, local models.",
+  "entry": "SKILL.md",
+  "system_prompt": "system_prompt.txt",
+  "runner": "main.py",
+  "adapter": "adapter.py",
+  "modes": {
+    "LIGHT": "single-pass reasoning with the assurance gate",
+    "FULL": "7-lens council + deterministic engines + audit trail"
+  },
+  "triggers": {
+    "topics": ["reasoning", "analysis", "decision", "quantitative", "financial",
+               "cost-benefit", "risk", "optimization", "architecture", "design",
+               "verification", "trade-off", "high-stakes"],
+    "phrases": ["is this correct", "verify this", "help me decide", "which option",
+                "analyze", "วิเคราะห์", "ตัดสินใจ", "ตรวจสอบ", "คุ้มไหม"]
+  },
+  "capabilities": ["Reasoning", "Analysis", "Decision", "Verification",
+                   "Deliberation", "Calibration"],
+  "engines": ["core.safe_math", "core.assurance", "engines.decision_matrix"],
+  "agents": ["Architect", "Analyst", "Strategist", "Skeptic", "Verifier",
+             "Forecaster", "Governor"],
+  "guarantees": {
+    "deterministic_core": true,
+    "offline_capable": true,
+    "no_eval": true,
+    "veto_not_outvoted": true
+  },
+  "requires": {"python": ">=3.9", "packages": []},
+  "optional": {
+    "anthropic": "for Claude adapter",
+    "openai": "for GPT adapter",
+    "google-generativeai": "for Gemini adapter"
+  }
+}
