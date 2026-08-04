@@ -1,3 +1,18 @@
+> ### 📦 Superseded — read this first
+>
+> This repository is **no longer developed**. Its two halves now live in maintained repos:
+>
+> | What you came here for | Where it lives now |
+> |---|---|
+> | the cognitive control layer — how an agent's thinking is checked | **[Meta-Cognition Agent OS](https://github.com/ElmatadorZ/Meta-Cognition-Agent-OS)** |
+> | the runnable reference architecture — kernel, ABI, policy hooks | **[Genesis OS Blueprint](https://github.com/ElmatadorZ/genesis-os-blueprint)** |
+>
+> Nothing here is deleted, and `v2.0.0` is tagged if you need to pin it. But the ideas
+> were re-derived more carefully in those two, and this version states things the later
+> work no longer claims.
+
+---
+
 # Multi-Agent Cognitive Operating System
 ### Transform Any LLM into a Trustworthy Cognitive Operating System
 
