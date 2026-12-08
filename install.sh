@@ -1,32 +1,48 @@
 #!/usr/bin/env bash
-# SkynetClaw Cognitive OS — installer (macOS / Linux)
+# Multi-Agent Cognitive OS — installer for Claude Code (macOS / Linux)
+#   ./install.sh            ask before installing
+#   ./install.sh --yes      install without asking
+#   CLAUDE_SKILLS_DIR=/path ./install.sh --yes
+# For the Claude apps (claude.ai, desktop) build a zip instead:  python3 tools/build_skill.py
 set -euo pipefail
+cd "$(dirname "$0")"
 
-echo "⬢ SkynetClaw Cognitive OS — installer"
+YES=0
+[[ "${1:-}" == "--yes" || "${1:-}" == "-y" ]] && YES=1
+NAME="multi-agent-cognitive-os"
 
-# 1. Python check (stdlib only; ≥3.9)
-if ! command -v python3 >/dev/null 2>&1; then
-  echo "✗ python3 not found. Install Python ≥ 3.9 and re-run." >&2; exit 1
+echo "⬢ Multi-Agent Cognitive OS — installer"
+
+PY=""
+for c in python3 python; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)'; then
+    PY="$c"; break
+  fi
+done
+[[ -z "$PY" ]] && { echo "✗ Python ≥ 3.9 not found. Install it and re-run." >&2; exit 1; }
+echo "  using $("$PY" --version) (standard library only)"
+
+echo "  running self-test…"
+if ! "$PY" scripts/cos.py selftest >/tmp/macos-selftest.json 2>&1; then
+  echo "✗ self-test failed:" >&2; cat /tmp/macos-selftest.json >&2; exit 1
 fi
-PYV=$(python3 -c 'import sys;print("%d.%d"%sys.version_info[:2])')
-echo "  python $PYV detected (no third-party packages required)"
+echo "  ✓ calculator, assurance gate, decision engine and council veto verified"
 
-# 2. Smoke test — proves the deterministic core works before you rely on it
-echo "  running self-verification…"
-if python3 main.py >/dev/null 2>&1; then
-  echo "  ✓ deterministic core + council verified (offline)"
-else
-  echo "  ✗ self-verification failed" >&2; exit 1
-fi
-
-# 3. Optional: install as a Claude skill
 SKILL_DIR="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}"
-read -r -p "  Install as a Claude skill into ${SKILL_DIR}? [y/N] " ans || true
-if [[ "${ans:-N}" =~ ^[Yy]$ ]]; then
-  mkdir -p "$SKILL_DIR/multi-agent-cognitive-os"
-  cp -R ./* "$SKILL_DIR/multi-agent-cognitive-os/"
-  echo "  ✓ installed to $SKILL_DIR/multi-agent-cognitive-os"
+DEST="$SKILL_DIR/$NAME"
+if [[ $YES -ne 1 ]]; then
+  read -r -p "  Install into $DEST ? [y/N] " ans || ans=""
+  [[ "$ans" =~ ^[Yy]$ ]] || { echo "  skipped. Run with --yes to install without asking."; exit 0; }
 fi
 
-echo "✅ Done.  Try:  python3 main.py \"Should we adopt On-Prem?\""
-echo "   Optional models: export ANTHROPIC_API_KEY / OPENAI_API_KEY / GOOGLE_API_KEY"
+# replace a previous install of this skill only (never another folder)
+if [[ -d "$DEST" ]]; then
+  if grep -q "^name: $NAME\$" "$DEST/SKILL.md" 2>/dev/null; then rm -rf "$DEST"
+  else echo "✗ $DEST exists and is not this skill — not touching it." >&2; exit 1; fi
+fi
+mkdir -p "$DEST"
+PAYLOAD=$("$PY" -c 'import sys; sys.path.insert(0, "tools"); from payload import PAYLOAD; print(" ".join(PAYLOAD))')
+for item in $PAYLOAD; do cp -R "$item" "$DEST/"; done
+find "$DEST" -name __pycache__ -type d -prune -exec rm -rf {} +
+echo "  ✓ installed to $DEST"
+echo "✅ Done. Restart Claude Code; try:  $PY \"$DEST/scripts/cos.py\" calc \"1,200*5\""

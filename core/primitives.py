@@ -11,7 +11,7 @@ Trust flows from the atoms: a conclusion is only as trustworthy as its
 least-deterministic primitive. The deterministic primitives here are REAL
 (reproducible); the P/M ones are declared contracts a host model fulfils.
 
-License: Open Cognitive License v1.0 — ElmatadorZ
+License: Apache-2.0 — ElmatadorZ
 """
 from __future__ import annotations
 

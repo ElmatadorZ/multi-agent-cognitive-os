@@ -2,15 +2,16 @@
   "schema": "ai-agent-skill/v1",
   "id": "multi-agent-cognitive-os",
   "name": "Multi-Agent Cognitive OS",
-  "version": "2.0",
+  "version": "2.1.0",
   "author": "ElmatadorZ (Bunyawat Dechanon)",
-  "license": "Open Cognitive License v1.0",
-  "homepage": "https://github.com/ElmatadorZ/skills/tree/main/multi-agent-cognitive-os",
-  "summary": "Portable multi-agent Cognitive Operating System: compute, verify, deliberate, calibrate.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/ElmatadorZ/multi-agent-cognitive-os",
+  "summary": "Disciplined reasoning with a deterministic body: compute, check, decide, deliberate with a veto.",
   "entrypoints": {
     "skill": "SKILL.md",
     "system_prompt": "system_prompt.txt",
-    "cli": "python main.py",
+    "cli": "python scripts/cos.py",
+    "demo": "python main.py",
     "library": "orchestrator.council:Council"
   },
   "compatibility": {
@@ -20,17 +21,51 @@
     "local_ollama": true,
     "any_agent_with_python": true
   },
-  "runtime": {"language": "python", "min_version": "3.9", "required_packages": []},
+  "runtime": {
+    "language": "python",
+    "min_version": "3.9",
+    "required_packages": []
+  },
   "activation": {
     "auto": true,
-    "topics": ["reasoning", "analysis", "decision", "quantitative", "financial",
-               "risk", "optimization", "architecture", "verification"]
+    "topics": [
+      "reasoning",
+      "analysis",
+      "decision",
+      "quantitative",
+      "financial",
+      "risk",
+      "optimization",
+      "architecture",
+      "verification"
+    ]
   },
   "provides": {
-    "engines": ["safe_math.evaluate", "assurance.assure", "decision_matrix.decide"],
-    "council": ["Architect", "Analyst", "Strategist", "Skeptic", "Verifier",
-                "Forecaster", "Governor"],
-    "guarantees": ["deterministic_core", "offline_capable", "no_eval",
-                   "veto_not_outvoted", "calibrated_confidence"]
+    "engines": [
+      "safe_math.evaluate",
+      "assurance.assure",
+      "decision_matrix.decide"
+    ],
+    "council": [
+      "Architect",
+      "Analyst",
+      "Strategist",
+      "Skeptic",
+      "Verifier",
+      "Forecaster",
+      "Governor"
+    ],
+    "guarantees": [
+      "deterministic_core",
+      "offline_capable",
+      "no_eval",
+      "veto_not_outvoted",
+      "empty_answer_never_accepted"
+    ],
+    "not_guaranteed": [
+      "calibrated_confidence",
+      "fact_checking",
+      "offline_judgment_lenses"
+    ]
   }
 }

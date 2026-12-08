@@ -5,7 +5,7 @@ The first Cognitive Analysis Framework engine: a decision is COMPUTED, not narra
 in prose. Given options × criteria × weights × scores, it returns a ranked result
 with the full computation trace — auditable, reproducible.
 
-License: Open Cognitive License v1.0 — ElmatadorZ
+License: Apache-2.0 — ElmatadorZ
 """
 from __future__ import annotations
 

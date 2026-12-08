@@ -6,7 +6,7 @@ The lifecycle every claim passes through before it is trusted:
 plus a lightweight audit trail. This is the discipline (soft) that pairs with the
 deterministic engines (hard) to approximate SkynetClaw's runtime on any host.
 
-License: Open Cognitive License v1.0 — ElmatadorZ
+License: Apache-2.0 — ElmatadorZ
 """
 from __future__ import annotations
 

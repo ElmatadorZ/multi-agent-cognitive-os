@@ -6,7 +6,7 @@ core of SkynetClaw's CVL. Catches wrong arithmetic (single + multi-term), and
 flags leaked credentials. Returns findings + a repair prompt + a human-readable
 explanation. Deterministic (no eval, no model).
 
-License: Open Cognitive License v1.0 — ElmatadorZ
+License: Apache-2.0 — ElmatadorZ
 """
 from __future__ import annotations
 

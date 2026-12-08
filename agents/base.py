@@ -6,7 +6,7 @@ contribution (stance + rationale + a calibrated confidence). Agents are host-mod
 adapters — the `deliberate` hook is where a Claude/GPT/Gemini call is made. The
 default implementation is deterministic and offline so the package runs with no keys.
 
-License: Open Cognitive License v1.0 — ElmatadorZ
+License: Apache-2.0 — ElmatadorZ
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ class Contribution:
     agent: str
     stance: str                       # e.g. "support" | "oppose" | "revise"
     rationale: str
-    confidence: float                 # 0..1, calibrated
+    confidence: float                 # 0..1 — offline: a fixed prior, NOT calibrated
     evidence: List[str] = field(default_factory=list)
 
 
@@ -31,6 +31,10 @@ class Agent:
     role: str = "generic lens"
     #: priority weight in synthesis (higher = more influence)
     weight: float = 1.0
+    #: True for lenses whose offline verdict comes from a deterministic check
+    #: (they may gate); False for judgment lenses, whose offline output is a
+    #: fixed checklist reminder, not a vote
+    deterministic: bool = False
 
     def __init__(self, llm: Optional[Callable[[str], str]] = None):
         # llm(prompt) -> str  ; if None, run offline/deterministic
@@ -55,13 +59,17 @@ class Agent:
 
 
 def _parse_contribution(name: str, raw: str) -> Optional[Contribution]:
+    """Read a model reply. The stance comes only from an explicit `STANCE:` line;
+    anything else (prose, negations such as "unsupported" or "do not support")
+    is treated as `revise` — the conservative reading."""
     if not raw:
         return None
-    low = raw.lower()
-    stance = "support" if "support" in low else "oppose" if "oppose" in low else "revise"
-    conf = 0.6
     import re
-    m = re.search(r"(?:confidence|conf)\D*([01](?:\.\d+)?)", low)
+    low = raw.lower()
+    m = re.search(r"stance\s*[:=-]\s*(support|oppose|revise)\b", low)
+    stance = m.group(1) if m else "revise"
+    conf = 0.5
+    m = re.search(r"confidence\s*[:=-]?\s*(0(?:\.\d+)?|1(?:\.0+)?)\b", low)
     if m:
         try:
             conf = max(0.0, min(1.0, float(m.group(1))))

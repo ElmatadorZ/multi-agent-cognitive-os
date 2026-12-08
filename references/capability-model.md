@@ -18,7 +18,7 @@ Trust law: a capability is only as trustworthy as its least-deterministic primit
 | **Verification** | Verify, Detect, Compare | `core/assurance` | D |
 | **Decision** | Compare + Score + Rank | `engines/decision_matrix` | D |
 | **Deliberation** | Infer + Compare + Verify | `orchestrator/council` | mixed (D veto) |
-| **Calibration** | Estimate + Score | council confidence | P |
+| **Confidence** | Estimate + Score | council confidence | P — fixed priors offline, model self-reports online; **not calibrated** |
 
 ## Computed maturity (`core/capability.py`)
 `score = 0.35·Benchmark + 0.25·Validator + 0.20·Coverage + 0.20·Reliability`, with
