@@ -8,3 +8,4 @@ venv/
 *.log
 memory.json
 audit.jsonl
+dist/

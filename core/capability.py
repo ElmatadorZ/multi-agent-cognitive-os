@@ -5,7 +5,7 @@ Capabilities are the first-class units; each has a computed maturity score
 (never hand-assigned) with a dependency ceiling: a capability is only as mature
 as its weakest dependency.
 
-License: Open Cognitive License v1.0 — ElmatadorZ
+License: Apache-2.0 — ElmatadorZ
 """
 from __future__ import annotations
 

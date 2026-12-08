@@ -7,7 +7,7 @@ API keys; pass an `llm` callable to any agent to have a real model deliberate.
 
 The Skeptic holds a shadow-gate veto; the Verifier runs deterministic assurance.
 
-License: Open Cognitive License v1.0 — ElmatadorZ
+License: Apache-2.0 — ElmatadorZ
 """
 from __future__ import annotations
 
@@ -43,6 +43,7 @@ class Strategist(Agent):
 class Skeptic(Agent):
     """Holds the shadow-gate veto — must be answered, not outvoted."""
     name, role, weight = "Skeptic", "falsification, veto on unverified claims", 1.4
+    deterministic = True
     def lens(self, task, context):
         answer = str(context.get("draft_answer", ""))
         rep = assure(answer)
@@ -57,6 +58,7 @@ class Skeptic(Agent):
 class Verifier(Agent):
     """Runs deterministic assurance — the hard gate."""
     name, role, weight = "Verifier", "deterministic verification (CVL)", 1.3
+    deterministic = True
     def lens(self, task, context):
         answer = str(context.get("draft_answer", ""))
         rep = assure(answer)

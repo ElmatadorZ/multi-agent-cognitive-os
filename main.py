@@ -10,7 +10,7 @@ Runs OFFLINE and DETERMINISTIC with no API keys. Demonstrates the four pillars:
 
 Usage:
     python main.py                # run the full demo
-    python main.py "your task"    # deliberate on your own task
+    python main.py "task" "draft answer"   # check a draft answer against the council
 
 Set ANTHROPIC_API_KEY / OPENAI_API_KEY / GOOGLE_API_KEY to have real models
 deliberate (auto-detected); otherwise the council runs offline.
@@ -65,24 +65,29 @@ def demo() -> None:
     reg.add(Capability("Decision", depends_on=["Forecast"],
                        benchmark=88, validator=100, coverage=72, reliability=94))
     print(f"   Forecast : {reg.maturity('Forecast')}")
-    print(f"   Decision : {reg.maturity('Decision')}   ◀ capped by Forecast, not its raw 88.4")
+    dec = reg.maturity('Decision')
+    print(f"   Decision : {dec}   ◀ capped by Forecast, not its raw {dec['raw']}")
 
     hr("5 · Multi-agent council (deliberate · veto · synthesize)")
     council = Council(llm=auto_adapter())   # offline unless a key is present
     v = council.deliberate("Should we adopt On-Prem?", draft_answer=bad)
-    print(f"   verdict: {v['verdict']}  (consensus {v['consensus']}, veto {v['veto']})")
+    print(f"   verdict: {v['verdict']}  (mode {v['mode']}, veto {v['veto']})")
     print(f"   reason : {v['reason'][:120]}")
     v2 = council.deliberate("Should we adopt On-Prem?", draft_answer=good)
-    print(f"   with correct draft → verdict: {v2['verdict']} (consensus {v2['consensus']})")
+    print(f"   with correct draft → verdict: {v2['verdict']} — {v2['reason']}")
+    print(f"   mode: {v2['mode']}" + ("  (judgment lenses are a checklist offline; set a model key"
+                                     " for real deliberation)" if v2['mode'] == 'offline' else ""))
 
 
 def main() -> None:
     if len(sys.argv) > 1:
         task = " ".join(sys.argv[1:])
-        v = Council(llm=auto_adapter()).deliberate(task, draft_answer="")
-        print(f"verdict: {v['verdict']} (consensus {v['consensus']})\nreason: {v['reason']}")
+        task = sys.argv[1]
+        draft = " ".join(sys.argv[2:])
+        v = Council(llm=auto_adapter()).deliberate(task, draft_answer=draft)
+        print(f"mode: {v['mode']}  verdict: {v['verdict']}  consensus: {v['consensus']}\nreason: {v['reason']}")
         for c in v["contributions"]:
-            print(f"  {c['agent']:11} {c['stance']:8} {c['confidence']:.2f}  {c['rationale'][:80]}")
+            print(f"  {c['agent']:11} {c['role']:8} {c['stance']:8} {c['confidence']:.2f}  {c['rationale'][:80]}")
     else:
         demo()
         print("\n✅ Cognitive-OS demo complete — ran offline & deterministic.")

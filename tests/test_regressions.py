@@ -39,9 +39,9 @@ class TestSkillInstallable(unittest.TestCase):
         self.assertLessEqual(len(data["description"]), 1024)
 
     def test_no_compiled_python_committed(self):
+        # .pyc files outside __pycache__ were committed in v2.0 (built by Python 3.14)
         for dirpath, dirnames, files in os.walk(ROOT):
-            if ".git" in dirpath:
-                continue
+            dirnames[:] = [d for d in dirnames if d not in (".git", "__pycache__", "dist")]
             self.assertFalse([f for f in files if f.endswith(".pyc")], dirpath)
 
 
@@ -51,10 +51,20 @@ class TestCouncilVerdicts(unittest.TestCase):
         self.assertNotEqual(v["verdict"], "ACCEPT")
 
     def test_revise_votes_count_against_consensus(self):
-        v = Council().deliberate("Plan the budget", draft_answer="Total: 1,000+2,000 = 3,000")
-        stances = [c["stance"] for c in v["contributions"]]
-        if stances.count("revise") > stances.count("support"):
-            self.assertLess(v["consensus"], 0.6)
+        # model mode: five lenses say revise, Verifier/Skeptic pass the gate
+        llm = lambda prompt: "STANCE: revise\nRATIONALE: needs work\nCONFIDENCE: 0.8"  # noqa: E731
+        v = Council(llm=llm).deliberate("Plan the budget", draft_answer="Total: 1,000+2,000 = 3,000")
+        self.assertEqual(v["mode"], "model")
+        self.assertLess(v["consensus"], 0.6)
+        self.assertNotEqual(v["verdict"], "ACCEPT")
+
+    def test_offline_judgment_lenses_do_not_vote(self):
+        v = Council().deliberate("Plan", draft_answer="Total: 1,000+2,000 = 3,000")
+        self.assertEqual(v["mode"], "offline")
+        self.assertIsNone(v["consensus"])
+        roles = {c["agent"]: c["role"] for c in v["contributions"]}
+        self.assertEqual(roles["Verifier"], "vote")
+        self.assertEqual(roles["Architect"], "advisory")
 
     def test_wrong_arithmetic_is_rejected(self):
         v = Council().deliberate("Plan", draft_answer="1,000+2,000+3,000 = 7,000")

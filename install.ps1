@@ -1,28 +1,45 @@
-# SkynetClaw Cognitive OS — installer (Windows PowerShell)
+# Multi-Agent Cognitive OS — installer for Claude Code (Windows PowerShell)
+#   .\install.ps1          ask before installing
+#   .\install.ps1 -Yes     install without asking
+# For the Claude apps (claude.ai, desktop) build a zip instead:  python tools\build_skill.py
+param([switch]$Yes)
 $ErrorActionPreference = "Stop"
-Write-Host "SkynetClaw Cognitive OS - installer"
+Set-Location -Path $PSScriptRoot
+$Name = "multi-agent-cognitive-os"
+Write-Host "Multi-Agent Cognitive OS - installer"
 
-# 1. Python check
-$py = (Get-Command python -ErrorAction SilentlyContinue)
-if (-not $py) { Write-Error "python not found. Install Python >= 3.9 and re-run."; exit 1 }
-$ver = (python -c "import sys;print('%d.%d'%sys.version_info[:2])")
-Write-Host "  python $ver detected (no third-party packages required)"
-
-# 2. Smoke test - verify the deterministic core before relying on it
-Write-Host "  running self-verification..."
-python main.py *> $null
-if ($LASTEXITCODE -ne 0) { Write-Error "self-verification failed"; exit 1 }
-Write-Host "  OK deterministic core + council verified (offline)"
-
-# 3. Optional: install as a Claude skill
-$skillDir = if ($env:CLAUDE_SKILLS_DIR) { $env:CLAUDE_SKILLS_DIR } else { "$HOME\.claude\skills" }
-$ans = Read-Host "  Install as a Claude skill into $skillDir ? [y/N]"
-if ($ans -match '^[Yy]$') {
-  $dest = Join-Path $skillDir "multi-agent-cognitive-os"
-  New-Item -ItemType Directory -Force -Path $dest | Out-Null
-  Copy-Item -Recurse -Force .\* $dest
-  Write-Host "  OK installed to $dest"
+$py = $null
+foreach ($c in @("py", "python", "python3")) {
+  if (Get-Command $c -ErrorAction SilentlyContinue) {
+    $tryArgs = @(); if ($c -eq "py") { $tryArgs = @("-3") }
+    & $c @tryArgs -c "import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)" 2>$null
+    if ($LASTEXITCODE -eq 0) { $py = $c; $pyArgs = $tryArgs; break }
+  }
 }
+if (-not $py) { Write-Error "Python >= 3.9 not found. Install it from python.org and re-run."; exit 1 }
+Write-Host "  using $(& $py @pyArgs --version)"
 
-Write-Host "Done.  Try:  python main.py `"Should we adopt On-Prem?`""
-Write-Host "  Optional models: set ANTHROPIC_API_KEY / OPENAI_API_KEY / GOOGLE_API_KEY"
+$env:PYTHONIOENCODING = "utf-8"
+Write-Host "  running self-test..."
+$out = & $py @pyArgs scripts\cos.py selftest 2>&1
+if ($LASTEXITCODE -ne 0) { Write-Host $out; Write-Error "self-test failed"; exit 1 }
+Write-Host "  OK calculator, assurance gate, decision engine and council veto verified"
+
+$skillDir = if ($env:CLAUDE_SKILLS_DIR) { $env:CLAUDE_SKILLS_DIR } else { Join-Path $HOME ".claude\skills" }
+$dest = Join-Path $skillDir $Name
+if (-not $Yes) {
+  $ans = Read-Host "  Install into $dest ? [y/N]"
+  if ($ans -notmatch '^[Yy]$') { Write-Host "  skipped. Run with -Yes to install without asking."; exit 0 }
+}
+if (Test-Path $dest) {
+  $skill = Join-Path $dest "SKILL.md"
+  if ((Test-Path $skill) -and (Select-String -Path $skill -Pattern "^name: $Name$" -Quiet)) {
+    Remove-Item -Recurse -Force $dest
+  } else { Write-Error "$dest exists and is not this skill - not touching it."; exit 1 }
+}
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+$payload = (& $py @pyArgs -c "import sys; sys.path.insert(0, 'tools'); from payload import PAYLOAD; print(' '.join(PAYLOAD))").Split(" ")
+foreach ($item in $payload) { Copy-Item -Recurse -Force $item $dest }
+Get-ChildItem -Path $dest -Recurse -Directory -Filter "__pycache__" | Remove-Item -Recurse -Force
+Write-Host "  OK installed to $dest"
+Write-Host "Done. Restart Claude Code; try:  $py $dest\scripts\cos.py calc `"1,200*5`""

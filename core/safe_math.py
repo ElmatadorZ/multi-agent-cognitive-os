@@ -5,7 +5,7 @@ The trust anchor of the Cognitive OS. An AST-based evaluator so an agent compute
 EXACTLY instead of guessing numbers. Deterministic, model-free, stdlib only —
 never eval()/exec(). This is the "hard" guarantee a pure-prompt skill cannot give.
 
-License: Open Cognitive License v1.0 — ElmatadorZ
+License: Apache-2.0 — ElmatadorZ
 """
 from __future__ import annotations
 
