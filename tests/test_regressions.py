@@ -17,7 +17,7 @@ ALLOWED_KEYS = {"name", "description", "license", "allowed-tools", "metadata", "
 
 
 def frontmatter():
-    text = open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read()
+    text = open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read().replace("\r\n", "\n")
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     return m.group(1) if m else None
 

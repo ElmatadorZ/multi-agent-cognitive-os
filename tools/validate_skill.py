@@ -12,7 +12,11 @@ ALLOWED = {"name", "description", "license", "allowed-tools", "metadata", "compa
 
 
 def main():
-    text = open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read()
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles (cp1252)
+    except Exception:
+        pass
+    text = open(os.path.join(ROOT, "SKILL.md"), encoding="utf-8").read().replace("\r\n", "\n")
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     problems = []
     if not m:
